@@ -1,18 +1,10 @@
 ﻿namespace AdventOfCode2026
 {
-    public static class Day2
+    public class Day2 : Day
     {
-        public static string InputFile = "../../../Inputs/Day2Input.txt";
-        public static void Run()
+        public override object Part1()
         {
-            Console.WriteLine("Running Day 2 Challenge...");
-            Console.WriteLine(Part1());
-            Console.WriteLine(Part2());
-            Console.WriteLine("Day 2 Challenge Complete.");
-        }
-        public static string Part1()
-        {
-            string input = File.ReadAllText(InputFile).Trim();
+            string input = Input.Trim();
             var program = input.ToCharArray();
             char prev = 'r';
             int totalLength = 0;
@@ -22,11 +14,11 @@
                 prev = program[i];
             }
 
-            return $"Part 1 Solution: {totalLength}";
+            return totalLength;
         }
-        public static string Part2()
+        public override object Part2()
         {
-            string input = File.ReadAllText(InputFile).Trim();
+            string input = Input.Trim();
             var program = input.ToCharArray();
             var charCounts = new Dictionary<char, int>();
             var totalLength = 0;
@@ -65,7 +57,7 @@
                 }
             }
 
-            return $"Part 2 Solution: {totalLength}";
+            return totalLength;
 
         }
 
