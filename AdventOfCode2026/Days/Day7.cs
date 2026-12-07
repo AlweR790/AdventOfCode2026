@@ -38,8 +38,89 @@ namespace AdventOfCode2026.Days
 
         public override object? Part2()
         {
-            return null;
-            //return NavPoints.First(x => x.Name == "X").CalculatePosition();
+            var solved = new Dictionary<string, Equation>();
+
+            foreach (string line in Lines)
+            {
+                var eq = ParseEquation(line);
+
+                foreach (var name in eq.Coeffs.Keys.ToList())
+                    if (eq.Coeffs.TryGetValue(name, out double f) && solved.TryGetValue(name, out var known))
+                        eq.SubtractScaled(known, f);
+
+                if (eq.Coeffs.Count == 0) continue;
+
+                string pivot = eq.Coeffs.Keys.First();
+                eq.Divide(eq.Coeffs[pivot]);
+
+                foreach (var other in solved.Values)
+                    if (other.Coeffs.TryGetValue(pivot, out double g))
+                        other.SubtractScaled(eq, g);
+
+                solved[pivot] = eq;
+            }
+
+            var x = solved["X"];
+            return new Vector2((float)Math.Round(x.Rx), (float)Math.Round(x.Ry));
+        }
+
+        public class Equation
+        {
+            public Dictionary<string, double> Coeffs = [];
+            public double Rx, Ry;
+
+            public void Add(string name, double c)
+            {
+                Coeffs[name] = Coeffs.GetValueOrDefault(name) + c;
+                if (Math.Abs(Coeffs[name]) == 0)
+                    Coeffs.Remove(name);
+            }
+
+            public void SubtractScaled(Equation other, double factor)
+            {
+                foreach (var (name, c) in other.Coeffs)
+                    Add(name, -factor * c);
+                Rx -= factor * other.Rx;
+                Ry -= factor * other.Ry;
+            }
+
+            public void Divide(double d)
+            {
+                foreach (var name in Coeffs.Keys.ToList())
+                    Coeffs[name] /= d;
+                Rx /= d;
+                Ry /= d;
+            }
+        }
+
+        public static Equation ParseEquation(string line)
+        {
+            var eq = new Equation();
+            var parts = line.Split(" is ");
+            string rest = parts[1].Trim();
+            eq.Add(parts[0].Trim(), 1);
+
+            if (rest.StartsWith("at "))
+            {
+                var v = ParseVector(rest.Substring(3).Trim());
+                eq.Rx = v.X;
+                eq.Ry = v.Y;
+            }
+            else if (rest.StartsWith("between "))
+            {
+                var pts = rest.Substring(8).Split(" and ");
+                eq.Add(pts[0].Trim(), -0.5);
+                eq.Add(pts[1].Trim(), -0.5);
+            }
+            else
+            {
+                var p = rest.Split(" from ");
+                var v = ParseVector(p[0].Trim());
+                eq.Add(p[1].Trim(), -1);
+                eq.Rx = v.X;
+                eq.Ry = v.Y;
+            }
+            return eq;
         }
 
         public class NavPoint
